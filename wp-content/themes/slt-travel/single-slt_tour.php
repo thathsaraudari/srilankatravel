@@ -34,11 +34,11 @@ else:
 </div></article><?php endforeach; ?></div></section><?php endif; ?>
 <?php if($included||$excluded): ?><section class="tour-section inclusions-grid"><?php if($included): ?><div><div class="eyebrow"><?php echo esc_html(slt_t('tour.included','Inclus')); ?></div><h2><?php echo esc_html(slt_t('tour.whats_included','Ce qui est inclus')); ?></h2><ul class="check-list"><?php foreach($included as $row): ?><li>✓ <?php echo esc_html($row['item']??''); ?></li><?php endforeach; ?></ul></div><?php endif; ?><?php if($excluded): ?><div><div class="eyebrow"><?php echo esc_html(slt_t('tour.know','À savoir')); ?></div><h2><?php echo esc_html(slt_t('tour.not_included','Non inclus')); ?></h2><ul class="cross-list"><?php foreach($excluded as $row): ?><li>– <?php echo esc_html($row['item']??''); ?></li><?php endforeach; ?></ul></div><?php endif; ?></section><?php endif; ?>
 </article><aside class="tour-sidebar"><div class="quote-card booking-card">
-<div class="eyebrow"><?php echo esc_html(slt_t('booking.title','Réserver ce circuit')); ?></div>
+<div class="eyebrow"><?php echo esc_html(slt_quote_text('title')); ?></div>
 <div class="quote-card__price"><?php echo esc_html(slt_price_label($id)); ?></div>
-<?php if(isset($_GET['enquiry'])&&$_GET['enquiry']==='success'): ?><div class="slt-notice"><?php echo esc_html(slt_t('booking.success','Votre réservation de démonstration a bien été enregistrée.')); ?></div><?php endif; ?>
-<div class="slt-demo-badge"><?php echo esc_html(slt_t('booking.demo','Mode démonstration — aucun paiement réel ne sera débité.')); ?></div>
-<form class="slt-booking-demo-form slt-priced-booking" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post"
+<?php slt_quote_notice(); ?>
+<p class="slt-secure-note"><?php echo esc_html(slt_quote_text('note')); ?></p>
+<form class="slt-enquiry-form slt-priced-booking" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post"
 data-pricing-mode="<?php echo esc_attr((string)($pricing['mode']??'request')); ?>"
 data-price-1="<?php echo esc_attr((string)($pricing['price_1']??0)); ?>"
 data-price-2="<?php echo esc_attr((string)($pricing['price_2']??0)); ?>"
@@ -54,7 +54,6 @@ data-deposit-percent="<?php echo esc_attr((string)($pricing['deposit_percent']??
 data-currency="<?php echo esc_attr((string)($pricing['currency']??'EUR')); ?>">
 <input type="hidden" name="action" value="slt_submit_enquiry">
 <input type="hidden" name="tour_id" value="<?php echo esc_attr((string)$id); ?>">
-<input type="hidden" name="message" class="slt-booking-message" value="Booking demo">
 <?php wp_nonce_field('slt_submit_enquiry','slt_nonce'); ?>
 <div class="slt-form-grid">
 <label><?php echo esc_html(slt_t('booking.name','Nom')); ?><input name="name" required autocomplete="name"></label>
@@ -66,22 +65,14 @@ data-currency="<?php echo esc_attr((string)($pricing['currency']??'EUR')); ?>">
 <label><?php echo esc_html(slt_t('booking.phone','Téléphone')); ?><input name="phone" autocomplete="tel"></label>
 </div>
 <div class="slt-live-price" aria-live="polite">
-  <div class="slt-live-price__row"><span><?php echo esc_html(slt_t('booking.total','Prix total')); ?></span><strong data-slt-total>—</strong></div>
+  <div class="slt-live-price__row"><span><?php echo esc_html(slt_quote_text('estimate')); ?></span><strong data-slt-total>—</strong></div>
   <div class="slt-live-price__detail"><span data-slt-rate-note><?php echo esc_html(slt_t('booking.calc','Renseignez vos voyageurs pour calculer le prix.')); ?></span></div>
-  <div class="slt-live-price__row slt-live-price__deposit"><span><?php echo esc_html(slt_t('booking.deposit','Acompte à la réservation')); ?></span><strong data-slt-deposit>—</strong></div>
+  <div class="slt-live-price__row slt-live-price__deposit"><span><?php echo esc_html(slt_quote_text('deposit')); ?></span><strong data-slt-deposit>—</strong></div>
   <div class="slt-live-price__season" data-slt-season hidden><?php echo esc_html(slt_t('booking.season','Supplément haute saison inclus.')); ?></div>
 </div>
-<fieldset class="slt-payment-methods"><legend><?php echo esc_html(slt_t('booking.payment','Moyen de paiement souhaité')); ?></legend>
-<label class="slt-pay-option slt-pay-option--featured"><input type="radio" name="preferred_payment_method" value="Wero" checked><span><strong>Wero</strong><small><?php echo esc_html(slt_t('booking.wero_help','Paiement bancaire européen, si disponible')); ?></small></span></label>
-<label class="slt-pay-option"><input type="radio" name="preferred_payment_method" value="Carte bancaire"><span><strong><?php echo esc_html(slt_t('booking.card','Carte bancaire')); ?></strong><small><?php echo esc_html(slt_t('booking.card_help','CB / Visa / Mastercard')); ?></small></span></label>
-<label class="slt-pay-option"><input type="radio" name="preferred_payment_method" value="Apple Pay"><span><strong>Apple Pay</strong><small><?php echo esc_html(slt_t('booking.apple_help','Si disponible sur votre appareil')); ?></small></span></label>
-<label class="slt-pay-option"><input type="radio" name="preferred_payment_method" value="iDEAL"><span><strong>iDEAL</strong><small><?php echo esc_html(slt_t('booking.ideal_help','Pour les clients néerlandais')); ?></small></span></label>
-<label class="slt-pay-option"><input type="radio" name="preferred_payment_method" value="PayPal"><span><strong>PayPal</strong></span></label>
-<label class="slt-pay-option"><input type="radio" name="preferred_payment_method" value="SEPA"><span><strong><?php echo esc_html(slt_t('booking.sepa','Virement SEPA')); ?></strong></span></label>
-</fieldset>
-<label class="slt-checkbox"><input type="checkbox" name="privacy" value="1" required><span><?php echo esc_html(slt_t('booking.privacy','J’accepte que mes informations soient utilisées pour traiter cette demande de réservation.')); ?></span></label>
-<button class="slt-button" type="submit"><?php echo esc_html(slt_t('booking.submit','Créer ma réservation (démo)')); ?></button>
-<p class="slt-secure-note"><?php echo esc_html(slt_t('booking.secure','Le paiement Mollie sera connecté dans une étape séparée après validation de ce parcours.')); ?></p>
+<label class="slt-checkbox"><input type="checkbox" name="privacy" value="1" required><span><?php echo esc_html(slt_quote_text('privacy')); ?></span></label>
+<p><a href="<?php echo esc_url(slt_public_page_url('politique-confidentialite')); ?>"><?php echo esc_html(slt_quote_text('policy')); ?></a></p>
+<button class="slt-button" type="submit"><?php echo esc_html(slt_quote_text('title')); ?></button>
 </form>
 </div></aside></div>
 <?php get_footer(); ?>

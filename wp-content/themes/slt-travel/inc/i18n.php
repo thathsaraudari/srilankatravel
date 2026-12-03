@@ -23,9 +23,9 @@ function slt_current_language(): string {
     return $resolved='fr';
 }
 
-// Language-specific responses must not be served as the default French page.
+// Language-specific pages and form-result banners must not leak into cached pages.
 add_action('template_redirect', function (): void {
-    if (isset($_GET['lang']) || slt_current_language() !== 'fr') {
+    if (isset($_GET['lang']) || isset($_GET['enquiry']) || slt_current_language() !== 'fr') {
         if (!defined('DONOTCACHEPAGE')) define('DONOTCACHEPAGE', true);
         nocache_headers();
     }

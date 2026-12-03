@@ -14,8 +14,8 @@ function slt_theme_setup(): void {
 add_action('after_setup_theme','slt_theme_setup');
 
 function slt_enqueue_assets(): void {
-    wp_enqueue_style('slt-main',get_template_directory_uri().'/assets/css/main.css',[],'0.4.6');
-    wp_enqueue_script('slt-main',get_template_directory_uri().'/assets/js/main.js',[],'0.4.5',true);
+    wp_enqueue_style('slt-main',get_template_directory_uri().'/assets/css/main.css',[],'0.4.7');
+    wp_enqueue_script('slt-main',get_template_directory_uri().'/assets/js/main.js',[],'0.4.7',true);
     wp_localize_script('slt-main','SLT_I18N',[
         'lang'=>slt_current_language(),
         'strings'=>[
@@ -30,6 +30,58 @@ function slt_enqueue_assets(): void {
     ]);
 }
 add_action('wp_enqueue_scripts','slt_enqueue_assets');
+
+// Let WordPress choose the correct URL for the active permalink configuration.
+function slt_public_page_url(string $slug): string {
+    $page=get_page_by_path($slug,OBJECT,'page');
+    if ($page instanceof WP_Post && $page->post_status==='publish') {
+        return slt_localized_link((string)get_permalink($page));
+    }
+    return slt_localized_link(add_query_arg('pagename',$slug,home_url('/')));
+}
+
+// Keep previously shared pretty URLs working on hosts using plain permalinks.
+function slt_redirect_plain_permalink_alias(): void {
+    if (get_option('permalink_structure') || !in_array($_SERVER['REQUEST_METHOD']??'',['GET','HEAD'],true)) return;
+    $path=wp_parse_url($_SERVER['REQUEST_URI']??'','path');
+    $base=rtrim((string)wp_parse_url(home_url('/'),'path'),'/');
+    if (!is_string($path) || !str_starts_with($path,$base.'/')) return;
+    $slug=trim(substr($path,strlen($base)),'/');
+    $pages=['a-propos','pourquoi-nous','nos-services','comment-ca-marche','faq','paiement','conditions-generales','politique-confidentialite','contact'];
+    if ($slug==='tours') {
+        $url=get_post_type_archive_link('slt_tour');
+    } elseif (in_array($slug,$pages,true)) {
+        $url=slt_public_page_url($slug);
+    } elseif ($slug==='wp-sitemap.xml') {
+        $url=add_query_arg('sitemap','index',home_url('/'));
+    } else {
+        return;
+    }
+    if ($url && wp_safe_redirect($url,302,'Escape Ceylan')) exit;
+}
+add_action('template_redirect','slt_redirect_plain_permalink_alias',2);
+
+function slt_quote_text(string $key): string {
+    $strings=[
+        'title'=>['Demander un devis','Request a quote','Angebot anfragen','Vraag een offerte aan','Solicitar presupuesto'],
+        'success'=>['Votre demande a bien été reçue. Nous vous contacterons par e-mail.','We received your request. We will contact you by email.','Ihre Anfrage ist eingegangen. Wir melden uns per E-Mail.','We hebben je aanvraag ontvangen. We nemen per e-mail contact met je op.','Hemos recibido tu solicitud. Nos pondremos en contacto por correo electrónico.'],
+        'error'=>['Votre demande n’a pas pu être enregistrée. Veuillez réessayer.','We could not save your request. Please try again.','Ihre Anfrage konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.','Je aanvraag kon niet worden opgeslagen. Probeer het opnieuw.','No hemos podido guardar tu solicitud. Inténtalo de nuevo.'],
+        'note'=>['Le tarif affiché est indicatif. Cette demande ne confirme aucune réservation et aucun paiement n’est demandé ici.','Prices shown are estimates. This request does not confirm a booking, and no payment is taken here.','Die angezeigten Preise sind Richtwerte. Diese Anfrage bestätigt keine Buchung; hier erfolgt keine Zahlung.','De getoonde prijzen zijn indicatief. Deze aanvraag bevestigt geen boeking en je betaalt hier niets.','Los precios son orientativos. Esta solicitud no confirma una reserva y aquí no se realiza ningún pago.'],
+        'estimate'=>['Estimation du voyage','Trip estimate','Unverbindliche Preisschätzung','Prijsindicatie','Precio estimado'],
+        'deposit'=>['Acompte indicatif, après confirmation','Estimated deposit after confirmation','Voraussichtliche Anzahlung nach Bestätigung','Geschat voorschot na bevestiging','Depósito estimado tras la confirmación'],
+        'privacy'=>['J’accepte que mes informations soient utilisées pour répondre à ma demande.','I agree to my information being used to respond to my request.','Ich stimme zu, dass meine Daten zur Beantwortung meiner Anfrage verwendet werden.','Ik ga ermee akkoord dat mijn gegevens worden gebruikt om mijn aanvraag te beantwoorden.','Acepto que mis datos se utilicen para responder a mi solicitud.'],
+        'policy'=>['Politique de confidentialité','Privacy policy','Datenschutzerklärung','Privacybeleid','Política de privacidad'],
+    ];
+    $languages=['fr'=>0,'en'=>1,'de'=>2,'nl'=>3,'es'=>4];
+    return $strings[$key][$languages[slt_current_language()]??0]??'';
+}
+
+function slt_quote_notice(): void {
+    $state=$_GET['enquiry']??'';
+    if ($state==='success' || $state==='error') {
+        printf('<div class="slt-notice" role="status">%s</div>',esc_html(slt_quote_text($state)));
+    }
+}
 
 function slt_field(string $name,$post_id=false,$default=null) {
     $id=$post_id ?: get_the_ID();

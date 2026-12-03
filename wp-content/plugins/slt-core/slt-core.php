@@ -258,6 +258,9 @@ final class SLT_Core {
     public static function enquiry_box(WP_Post $post): void {
         wp_nonce_field('slt_save_enquiry','slt_enquiry_nonce');
         $tour_id=(int)get_post_meta($post->ID,'_slt_tour_id',true);
+        if (get_post_meta($post->ID,'_slt_notification_status',true)==='failed') {
+            echo '<p><strong>Email notification failed.</strong> The enquiry was saved; contact the traveller from this record.</p>';
+        }
         $fields=['Name'=>'_slt_name','Email'=>'_slt_email','Phone / WhatsApp'=>'_slt_phone','Travel date'=>'_slt_travel_date','Adults'=>'_slt_adults','Children'=>'_slt_children','Single rooms'=>'_slt_single_rooms','Calculated total'=>'_slt_calculated_total','Deposit'=>'_slt_deposit_amount','Message'=>'_slt_message'];
         echo '<table class="widefat striped slt-enquiry-table"><tbody>';
         if($tour_id) echo '<tr><th>Tour</th><td><a href="'.esc_url(get_edit_post_link($tour_id)).'">'.esc_html(get_the_title($tour_id)).'</a></td></tr>';
@@ -515,7 +518,7 @@ final class SLT_Core {
         $atts=shortcode_atts(['tour_id'=>get_the_ID()],$atts,'slt_enquiry_form');
         $tour_id=absint($atts['tour_id']);
         ob_start(); ?>
-        <?php if(isset($_GET['enquiry'])&&$_GET['enquiry']==='success'): ?><div class="slt-notice">Merci — votre demande de voyage a bien été envoyée. Nous vous contacterons rapidement.</div><?php endif; ?>
+        <?php if (function_exists('slt_quote_notice')) slt_quote_notice(); ?>
         <form class="slt-enquiry-form" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post">
             <input type="hidden" name="action" value="slt_submit_enquiry"><input type="hidden" name="tour_id" value="<?php echo esc_attr($tour_id); ?>">
             <?php wp_nonce_field('slt_submit_enquiry','slt_nonce'); ?>
@@ -529,32 +532,63 @@ final class SLT_Core {
             </div>
             <label>Parlez-nous de votre voyage<textarea name="message" rows="5" placeholder="Centres d’intérêt, catégorie d’hôtel, demandes particulières…"></textarea></label>
             <label class="slt-checkbox"><input type="checkbox" name="privacy" value="1" required> J’accepte que mes informations soient utilisées pour répondre à ma demande.</label>
-            <button class="slt-button" type="submit">Demander mon devis</button>
+            <?php if (function_exists('slt_public_page_url')): ?>
+                <p><a href="<?php echo esc_url(slt_public_page_url('politique-confidentialite')); ?>"><?php echo esc_html(slt_quote_text('policy')); ?></a></p>
+            <?php endif; ?>
+            <button class="slt-button" type="submit"><?php echo esc_html(function_exists('slt_quote_text')?slt_quote_text('title'):'Demander mon devis'); ?></button>
         </form>
         <?php return (string)ob_get_clean();
     }
 
     public static function submit(): void {
-        if (!isset($_POST['slt_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['slt_nonce'])),'slt_submit_enquiry')) wp_die('Invalid request.',403);
-        $name=sanitize_text_field(wp_unslash($_POST['name']??''));$email=sanitize_email(wp_unslash($_POST['email']??''));
-        if (!$name || !is_email($email) || empty($_POST['privacy'])) wp_die('Please complete the required fields.',400);
-        $tour_id=absint($_POST['tour_id']??0);$tour=$tour_id?get_the_title($tour_id):'Tailor-made trip';
-        $id=wp_insert_post(['post_type'=>'slt_enquiry','post_status'=>'publish','post_title'=>$name.' — '.$tour]);
-        if (!is_wp_error($id)) {
-            foreach(['phone','travel_date','adults','children','single_rooms','message'] as $key){$value=$_POST[$key]??'';$value=$key==='message'?sanitize_textarea_field(wp_unslash($value)):sanitize_text_field(wp_unslash($value));update_post_meta($id,'_slt_'.$key,$value);}
-            update_post_meta($id,'_slt_name',$name);update_post_meta($id,'_slt_email',$email);update_post_meta($id,'_slt_tour_id',$tour_id);update_post_meta($id,'_slt_status','new');
-            if($tour_id){
-                $pricing=self::calculate_price($tour_id,(int)($_POST['adults']??1),(int)($_POST['children']??0),(int)($_POST['single_rooms']??0),sanitize_text_field(wp_unslash($_POST['travel_date']??'')));
-                if(!empty($pricing['available'])){
-                    update_post_meta($id,'_slt_calculated_total',$pricing['currency'].' '.number_format((float)$pricing['total'],2,'.',''));
-                    update_post_meta($id,'_slt_deposit_amount',$pricing['currency'].' '.number_format((float)$pricing['deposit'],2,'.',''));
-                    update_post_meta($id,'_slt_pricing_snapshot',wp_json_encode($pricing));
-                }
-            }
-            $to=self::setting('business_email',get_option('admin_email'))?:get_option('admin_email');
-            wp_mail($to,'Nouvelle demande de voyage : '.$tour,"Name: $name\nEmail: $email\nTour: $tour\nTravel date: ".sanitize_text_field(wp_unslash($_POST['travel_date']??''))."\n\n".sanitize_textarea_field(wp_unslash($_POST['message']??'')),['Reply-To: '.$name.' <'.$email.'>']);
+        $field=static function(string $key): string {
+            return isset($_POST[$key]) && is_string($_POST[$key]) ? wp_unslash($_POST[$key]) : '';
+        };
+        if (($_SERVER['REQUEST_METHOD']??'')!=='POST' ||
+            !wp_verify_nonce(sanitize_text_field($field('slt_nonce')),'slt_submit_enquiry')) {
+            wp_die('Invalid request. Please reload the form and try again.','',['response'=>403]);
         }
-        wp_safe_redirect(add_query_arg('enquiry','success',wp_get_referer()?:home_url('/')));exit;
+
+        $name=sanitize_text_field($field('name'));
+        $email=sanitize_email($field('email'));
+        $tour_id=absint($field('tour_id'));
+        if (!$name || !is_email($email) || $field('privacy')!=='1' ||
+            ($tour_id && (get_post_type($tour_id)!=='slt_tour' || get_post_status($tour_id)!=='publish'))) {
+            wp_die('Please complete the required fields.','',['response'=>400]);
+        }
+
+        $tour=$tour_id?get_the_title($tour_id):'Voyage sur mesure';
+        $date=sanitize_text_field($field('travel_date'));
+        $message=sanitize_textarea_field($field('message'));
+        $meta=[
+            '_slt_name'=>$name, '_slt_email'=>$email, '_slt_tour_id'=>$tour_id, '_slt_status'=>'new',
+            '_slt_phone'=>sanitize_text_field($field('phone')), '_slt_travel_date'=>$date,
+            '_slt_adults'=>max(1,(int)$field('adults')), '_slt_children'=>max(0,(int)$field('children')),
+            '_slt_single_rooms'=>max(0,(int)$field('single_rooms')), '_slt_message'=>$message,
+        ];
+        if ($tour_id) {
+            $pricing=self::calculate_price($tour_id,$meta['_slt_adults'],$meta['_slt_children'],$meta['_slt_single_rooms'],$date);
+            if (!empty($pricing['available'])) {
+                $meta['_slt_calculated_total']=$pricing['currency'].' '.number_format((float)$pricing['total'],2,'.','');
+                $meta['_slt_deposit_amount']=$pricing['currency'].' '.number_format((float)$pricing['deposit'],2,'.','');
+                $meta['_slt_pricing_snapshot']=wp_json_encode($pricing);
+            }
+        }
+        // WordPress expects slashed input; only acknowledge a saved request.
+        $id=wp_insert_post(wp_slash([
+            'post_type'=>'slt_enquiry','post_status'=>'publish','post_title'=>$name.' — '.$tour,'meta_input'=>$meta,
+        ]),true);
+        $saved=!is_wp_error($id) && $id>0;
+        if ($saved) {
+            $to=self::setting('business_email',get_option('admin_email'))?:get_option('admin_email');
+            $body="Nom : $name\nE-mail : $email\nCircuit : $tour\nDate : $date\n\n$message";
+            $notification_sent=wp_mail($to,'Nouvelle demande de voyage : '.$tour,$body,['Reply-To: '.$email]);
+            update_post_meta($id,'_slt_notification_status',$notification_sent?'accepted':'failed');
+        }
+        $return_url=wp_get_referer()?:home_url('/');
+        nocache_headers();
+        wp_safe_redirect(add_query_arg('enquiry',$saved?'success':'error',$return_url),303);
+        exit;
     }
 }
 SLT_Core::init();

@@ -72,7 +72,7 @@
 .slt-live-price__deposit{padding-top:12px}
 .slt-live-price__deposit strong{font-size:1.05rem}
 .slt-live-price__season{margin-top:9px;padding:7px 9px;border-radius:8px;background:#fff3cd;color:#725b12;font-size:.7rem;font-weight:700}
-.slt-booking-demo-form label small{font-size:.68rem;line-height:1.35;color:var(--muted);font-weight:500}
+.slt-priced-booking label small{font-size:.68rem;line-height:1.35;color:var(--muted);font-weight:500}
 
 /* Language switcher */
 .language-switcher{display:flex;align-items:center;margin-left:2px}

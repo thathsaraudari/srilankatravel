@@ -45,13 +45,13 @@ The project is self-contained and does **not** require ACF Pro.
 
 ## Deployment
 
-Pushes to `main` that change the plugin, theme or bootstrap are automatically deployed to the configured InfinityFree WordPress installation.
+Production is [escapeceylan.com](https://escapeceylan.com/) on EasyWP. The EasyWP
+workflow deploys changes to the custom theme, plugin, and bootstrap from `main`
+over SFTP. Production WordPress content and configuration are managed separately
+from releases. InfinityFree is the legacy host; its deployment is manual only.
 
-The InfinityFree host, FTP username, port and WordPress path are configured in the workflow. GitHub only needs this repository secret:
-
-- `FTP_PASSWORD`
-
-Never commit passwords, API keys, Stripe secrets or WordPress credentials.
+Never commit passwords, API keys, payment secrets or WordPress credentials.
+See [LAUNCH.md](LAUNCH.md) for the production readiness checklist.
 
 ## Build locally
 
