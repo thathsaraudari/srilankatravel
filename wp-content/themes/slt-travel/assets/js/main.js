@@ -29,7 +29,6 @@ document.addEventListener('DOMContentLoaded',()=>{
     calculate();
   });
 });
-document.addEventListener('change',e=>{if(e.target.matches('.slt-booking-demo-form input[name="preferred_payment_method"]')){const form=e.target.closest('.slt-booking-demo-form'),hidden=form&&form.querySelector('.slt-booking-message');if(hidden)hidden.value='Booking demo — preferred payment method: '+e.target.value;}});
 
 /* Remove legacy floating language strips; header has the single native select. */
 document.addEventListener('DOMContentLoaded',()=>{

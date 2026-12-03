@@ -3,7 +3,7 @@
 <head><meta charset="<?php bloginfo('charset'); ?>"><meta name="viewport" content="width=device-width,initial-scale=1"><?php wp_head(); ?></head>
 <body <?php body_class(); ?>><?php wp_body_open(); ?>
 <header class="site-header"><div class="container nav-wrap">
-<a class="brand" href="<?php echo esc_url(home_url('/')); ?>">
+<a class="brand" href="<?php echo esc_url(slt_localized_link(home_url('/'))); ?>">
 <img class="brand__logo brand__logo--wide" src="<?php echo esc_url(get_template_directory_uri().'/assets/images/logo-mark.svg?v=3'); ?>" width="180" height="140" alt="<?php echo esc_attr(get_bloginfo('name')); ?>">
 </a>
 <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav"><?php echo esc_html(slt_t('menu','Menu')); ?></button>
@@ -17,5 +17,5 @@
     <?php endforeach; ?>
   </select>
 </label>
-<a class="button button--small header-cta" href="<?php echo esc_url(home_url('/contact/')); ?>"><?php echo esc_html(slt_t('nav.cta','Créer mon voyage')); ?></a>
+<a class="button button--small header-cta" href="<?php echo esc_url(slt_public_page_url('contact')); ?>"><?php echo esc_html(slt_t('nav.cta','Créer mon voyage')); ?></a>
 </div></header><main>

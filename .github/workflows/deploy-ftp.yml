@@ -6,13 +6,7 @@ concurrency:
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'wp-content/plugins/slt-core/**'
-      - 'wp-content/themes/slt-travel/**'
-      - 'wp-content/mu-plugins/**'
-      - 'deploy-root/**'
+  # Legacy host: only deploy there deliberately after the EasyWP migration.
 
 jobs:
   deploy:
