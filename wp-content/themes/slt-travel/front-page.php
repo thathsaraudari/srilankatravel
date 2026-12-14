@@ -1,11 +1,28 @@
 <?php get_header(); ?>
+<style>
+.hero .hero-slide{animation:sltHeroEight 48s infinite;opacity:0}
+.hero .hero-slide--1{animation-delay:-1s}
+.hero .hero-slide--2{animation-delay:5s}
+.hero .hero-slide--3{animation-delay:11s}
+.hero .hero-slide--4{animation-delay:17s}
+.hero .hero-slide--5{animation-delay:23s}
+.hero .hero-slide--6{animation-delay:29s}
+.hero .hero-slide--7{animation-delay:35s}
+.hero .hero-slide--8{animation-delay:41s}
+@keyframes sltHeroEight{0%{opacity:0;transform:scale(1.035)}2.0833%{opacity:1}12.5%{opacity:1}14.5833%{opacity:0;transform:scale(1.075)}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.hero .hero-slide{animation:none;opacity:0}.hero .hero-slide--1{opacity:1;transform:none}}
+.slt-photo-credits{padding:10px 0;font-size:.8rem;color:var(--muted);background:var(--paper)}.slt-photo-credits summary{cursor:pointer}.slt-photo-credits a{text-decoration:underline}
+</style>
 <section class="hero">
 <div class="hero-slideshow" aria-hidden="true">
-  <img class="hero-slide hero-slide--1" src="https://images.unsplash.com/photo-1612862862126-865765df2ded?auto=format&fit=crop&w=2200&q=85" alt="">
-  <img class="hero-slide hero-slide--2" src="https://images.unsplash.com/photo-1586193804147-64d5c02ef9c1?auto=format&fit=crop&w=2200&q=85" alt="">
-  <img class="hero-slide hero-slide--3" src="https://images.unsplash.com/photo-1566650576880-6740b03eaad1?auto=format&fit=crop&w=2200&q=85" alt="">
-  <img class="hero-slide hero-slide--4" src="https://images.unsplash.com/photo-1598955890270-d77cdb06d2bb?auto=format&fit=crop&w=2200&q=85" alt="">
-  <img class="hero-slide hero-slide--5" src="https://images.unsplash.com/photo-1589373797397-d19670f47549?auto=format&fit=crop&w=2200&q=85" alt="">
+  <img class="hero-slide hero-slide--1" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Train_ride_thru_Sri_Lanka_Upcountry_tea_garden.JPG/1280px-Train_ride_thru_Sri_Lanka_Upcountry_tea_garden.JPG" alt="" fetchpriority="high">
+  <img class="hero-slide hero-slide--2" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/The_nine_arch.jpg/1280px-The_nine_arch.jpg" alt="" decoding="async">
+  <img class="hero-slide hero-slide--3" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Leopard_on_stone_in_Yala_National_Park.jpg/1280px-Leopard_on_stone_in_Yala_National_Park.jpg" alt="" decoding="async">
+  <img class="hero-slide hero-slide--4" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Minneriya_National_Park%2C_herd_of_elephants.jpg/1280px-Minneriya_National_Park%2C_herd_of_elephants.jpg" alt="" decoding="async">
+  <img class="hero-slide hero-slide--5" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Front_view_of_Temple_of_the_Tooth%2C_Kandy.jpg/1280px-Front_view_of_Temple_of_the_Tooth%2C_Kandy.jpg" alt="" decoding="async">
+  <img class="hero-slide hero-slide--6" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Kandy_Perahera.jpg/1280px-Kandy_Perahera.jpg" alt="" decoding="async">
+  <img class="hero-slide hero-slide--7" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Galle_Fort_with_Clock_Tower.jpg/1280px-Galle_Fort_with_Clock_Tower.jpg" alt="" decoding="async">
+  <img class="hero-slide hero-slide--8" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Bathing_Elelphants.jpg/1280px-Bathing_Elelphants.jpg" alt="" decoding="async">
 </div>
 <div class="hero__overlay"></div><div class="container hero__content">
 <div class="eyebrow eyebrow--light"><?php echo esc_html(slt_t('home.hero.eyebrow','Voyages privés au Sri Lanka')); ?></div>
@@ -13,6 +30,14 @@
 <p><?php echo esc_html(slt_t('home.hero.text','Culture, safaris, montagnes de thé et plages tropicales — réunis dans des itinéraires privés que vous pouvez personnaliser.')); ?></p>
 <div class="hero__actions"><a class="button" href="<?php echo esc_url(get_post_type_archive_link('slt_tour')); ?>"><?php echo esc_html(slt_t('home.hero.tours','Découvrir les circuits')); ?></a><a class="button button--ghost" href="<?php echo esc_url(slt_public_page_url('contact')); ?>"><?php echo esc_html(slt_t('home.hero.custom','Créer mon voyage')); ?></a></div>
 </div></section>
+<div class="slt-photo-credits"><details class="container"><summary>Crédits photos / Photo credits</summary><p>Wikimedia Commons — images affichées avec recadrage et zoom / displayed with cropping and zoom. Photographs retain their respective Creative Commons licences.</p><ul><li><a href="https://commons.wikimedia.org/wiki/File:Train_ride_thru_Sri_Lanka_Upcountry_tea_garden.JPG">Train ride thru Sri Lanka Upcountry tea garden</a> — Avanthijayatilake — <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:The_nine_arch.jpg">The nine arch</a> — Malake100 — <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Leopard_on_stone_in_Yala_National_Park.jpg">Leopard on stone in Yala National Park</a> — Volodymyr Burdyak (Byrdyak) — <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Minneriya_National_Park%2C_herd_of_elephants.jpg">Minneriya National Park, herd of elephants</a> — Walter Gehr — <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Front_view_of_Temple_of_the_Tooth%2C_Kandy.jpg">Front view of Temple of the Tooth, Kandy</a> — මියුරු සංකල්ප (Miyuru Sankalpa) — <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Kandy_Perahera.jpg">Kandy Perahera</a> — Shashikaprathibha — <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Galle_Fort_with_Clock_Tower.jpg">Galle Fort with Clock Tower</a> — Sylvia Berger — <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Bathing_Elelphants.jpg">Bathing Elelphants</a> — Puviraj Diluckshan — <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li></ul></details></div>
 <section class="trust-strip"><div class="container trust-grid">
 <div><strong><?php echo esc_html(slt_t('home.trust.private','Voyages privés')); ?></strong><span><?php echo esc_html(slt_t('home.trust.private_sub','À votre rythme')); ?></span></div>
 <div><strong><?php echo esc_html(slt_t('home.trust.europe','Expérience en Europe')); ?></strong><span><?php echo esc_html(slt_t('home.trust.europe_sub','Service voyageurs depuis la France')); ?></span></div>
